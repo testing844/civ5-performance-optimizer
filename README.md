@@ -75,6 +75,28 @@ If you prefer compiling your own `CvGameCore_Expansion2.dll` from the official S
 
 ---
 
+## Donate
+
+If this saved you hours of late-game waiting, tips are welcome — entirely optional, no strings attached.
+
+| Coin | Address |
+| :--- | :--- |
+| **BTC** (Bitcoin) | `bc1qvrjtc9xuwnkq32aac493x627m9sgs65akvgsku` |
+| **ETH** (Ethereum / EVM, incl. USDC on Base) | `0x5Ab610B2C88438548b03511b943BeBF4C324348e` |
+| **XMR** (Monero) | `49uzZZdmksm3HB4XZbR4SpZ4FTcjbFf8zjYXE4NHLVNJTAVNYn7Yw4nZq4MTWQgUJCRRNqKAihf8eBd3f6abevSB4LK7svW` |
+| **ZEC** (Zcash, unified — shielded or transparent) | `u1gzfq208q7lsgla5aaay9jhzswtfwq30upy0x58p37t2txrkg59s6c7kf8m3zk5m8pvfujrv6plkuvt4apur6ycgmzctac5s8v8whvxvylz5sclf566rm9736kmppzunl9uepgzgevuyseeqm64y3wfq2vzqhyuyjpxxj2ycdp5ew35ja` |
+
+<details>
+<summary>Zcash transparent (t-address) fallback</summary>
+
+`t1Hsou1ejiVawyWkVD2jLhqPCGh1xHEWHan`
+
+Older wallets and exchange withdrawal forms that reject `u1…` unified addresses can send here instead.
+
+</details>
+
+---
+
 ## Legal Notice
 
 - All scripts, benchmarks, documentation, and unified diff patches in this repository are original work licensed under the **MIT License** (see [LICENSE](LICENSE)).
