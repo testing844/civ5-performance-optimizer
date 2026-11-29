@@ -22,7 +22,7 @@
 | **Wave 8 (Clang 20 Zen 5 Full-LTO + Zero-Sleep AI Batching)** | T159–T167 | **0.562–0.672s** (T167 record **0.562s**) | 328–469 ms | **~9–10× faster**; GameCore utilization jumped from ~15% → **70%+** |
 | **Wave 10.1 (Waves 9–10.1: DangerPlots, TacticalMap, Trade A\* Pre-Reject, 256-slice cap, LeaderHead crash guard)** | T158–T176 | **0.547s** (T161 record; T158 core `-26.4%` vs Wave 8) | **312–375 ms** | All 23 AI civs finish in a single `cb=1` zero-sleep batch; exposed 3–15s human automove wait |
 | **Wave 17 (Waves 11–17: Human Automove Batching, Trade Bitmap, Unit/City/Plot/Settler/Connections overhaul)** | T177–T192 | **0.438s** (T179 record; clean endgame T179–184 **0.438–0.656s**) | **234.4 ms** (T179) | **~13× faster than stock**; human `P0` automove dropped **3,000–15,100 ms → 31–47 ms**; exposed wartime `P36` 906ms A\* spike |
-| **Waves 18–27 (Final Patch Set)** | Build & ABI Verified | Targets the wartime `P36` 906ms / `P3` 375ms A\* spikes + 100+ hot AI lookups | Exact 10/10 VC9 ABI, `DllGetGameContext` verified | Cumulative 27-wave patch in `patches/vanilla_bnw_zen5_waves1_27.patch` |
+| **Waves 18–27 (Final Patch Set)** | Build & ABI Verified | Targets the wartime `P36` 906ms / `P3` 375ms A\* spikes + 100+ hot AI lookups | Exact 10/10 VC9 ABI, `DllGetGameContext` verified | Cumulative 27-wave patch in `patches/vanilla_bnw_waves1_27.patch` |
 
 ---
 

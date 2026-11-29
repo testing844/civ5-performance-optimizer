@@ -1,5 +1,5 @@
 // Custom Deterministic Civilization V Engine Benchmark Suite (cv5_bench.cpp)
-// Targets the exact same 32-bit x86 VC9 ABI + AMD Zen 5 (-march=znver5) as CvGameCore_Expansion2.dll.
+// Targets the exact same 32-bit x86 VC9 ABI + modern x86 CPUs (-march=native / x86-64-v3 / znver5) as CvGameCore_Expansion2.dll.
 // Exercises 6 authentic late-game Civ 5 turn kernels with bit-exact checksum validation
 // so Genetic Algorithm (GA) optimization mechanically enforces the Zero-Gameplay-Change invariant.
 
