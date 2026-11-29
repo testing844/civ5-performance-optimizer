@@ -1,0 +1,36 @@
+MIT License
+
+Copyright (c) 2026 Contributors to civ5-zen5-optimizer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+THIRD-PARTY INTELLECTUAL PROPERTY NOTICE:
+The MIT license above applies exclusively to the original scripts, build
+tooling, benchmark suite, documentation, and minimal unified diff patches
+authored in this repository.
+
+Sid Meier's Civilization V, Brave New World, and the Civilization V SDK
+(CvGameCoreDLL) are copyright (c) Take-Two Interactive Software, Inc. and
+developed by Firaxis Games. No Firaxis source files, compiled game binaries,
+or game assets are included in this repository. To build the optimized DLL,
+users must obtain the official Sid Meier's Civilization V SDK via Steam and
+comply with the Sid Meier's Civilization V SDK End User License Agreement
+(non-commercial use only).

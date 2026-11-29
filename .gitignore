@@ -1,0 +1,21 @@
+# Local backups, user-built binaries, and toolchains (never commit Firaxis/SDK outputs)
+backups/
+toolchain/
+luajit/
+vanilla_bnw/
+clang-output/
+bench/ga_tmp/
+
+*.dll
+*.exe
+*.obj
+*.lib
+*.pdb
+*.pch
+*.dmp
+*.orig
+*.bak
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

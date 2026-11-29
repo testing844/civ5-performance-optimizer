@@ -1,0 +1,261 @@
+{
+  "unique_evals": 71,
+  "expected_checksum": "d4b075272378f558",
+  "baseline_verify": {
+    "ok": true,
+    "checksum": "d4b075272378f558",
+    "total_ms": 11.487,
+    "weighted_ms": 3.486,
+    "k1_astar": 8.739,
+    "k2_tact": 1.141,
+    "k3_danger": 0.277,
+    "k4_plot": 1.139,
+    "k5_city": 0.078,
+    "k6_player": 0.114,
+    "exe_bytes": 46592,
+    "compile_s": 0.65,
+    "mllvm_opts": [
+      "-inline-threshold=225",
+      "-inlinehint-threshold=325",
+      "-unroll-threshold=150"
+    ]
+  },
+  "winner_verify": {
+    "ok": true,
+    "checksum": "d4b075272378f558",
+    "total_ms": 10.51,
+    "weighted_ms": 3.361,
+    "k1_astar": 7.678,
+    "k2_tact": 1.226,
+    "k3_danger": 0.282,
+    "k4_plot": 1.149,
+    "k5_city": 0.074,
+    "k6_player": 0.101,
+    "exe_bytes": 68096,
+    "compile_s": 0.78,
+    "mllvm_opts": [
+      "-inline-threshold=600",
+      "-inlinehint-threshold=750",
+      "-unroll-threshold=600"
+    ]
+  },
+  "winner_chrom": {
+    "opt_flag": "/O2",
+    "lto_mode": "-flto=thin",
+    "inline_thresh": 600,
+    "inlinehint_thresh": 750,
+    "unroll_thresh": 600,
+    "unroll_max_count": 0,
+    "unroll_partial": 0,
+    "unroll_runtime": 0,
+    "gvn_hoist": 0,
+    "loop_distribute": 0,
+    "align_funcs": 0,
+    "astar_heap_arity": 2,
+    "astar_open_reserve": 1024,
+    "danger_shrink_cap": 64,
+    "plot_prefetch_dist": 4
+  },
+  "weighted_gain_pct": 3.59,
+  "total_gain_pct": 8.51,
+  "history": [
+    {
+      "gen": 0,
+      "best_weighted_ms": 3.094,
+      "median_weighted_ms": 3.649,
+      "worst_weighted_ms": 4.077,
+      "gain_pct": 14.25,
+      "best_total_ms": 10.366,
+      "best_chrom": {
+        "opt_flag": "/Ox",
+        "lto_mode": "-flto=thin",
+        "inline_thresh": 450,
+        "inlinehint_thresh": 750,
+        "unroll_thresh": 150,
+        "unroll_max_count": 0,
+        "unroll_partial": 0,
+        "unroll_runtime": 1,
+        "gvn_hoist": 0,
+        "loop_distribute": 0,
+        "align_funcs": 64,
+        "astar_heap_arity": 8,
+        "astar_open_reserve": 1024,
+        "danger_shrink_cap": 8,
+        "plot_prefetch_dist": 0
+      },
+      "best_kernels": {
+        "k1_astar": 7.655,
+        "k2_tact": 1.116,
+        "k3_danger": 0.271,
+        "k4_plot": 1.146,
+        "k5_city": 0.07,
+        "k6_player": 0.109
+      }
+    },
+    {
+      "gen": 1,
+      "best_weighted_ms": 3.094,
+      "median_weighted_ms": 3.505,
+      "worst_weighted_ms": 3.654,
+      "gain_pct": 14.25,
+      "best_total_ms": 10.366,
+      "best_chrom": {
+        "opt_flag": "/Ox",
+        "lto_mode": "-flto=thin",
+        "inline_thresh": 450,
+        "inlinehint_thresh": 750,
+        "unroll_thresh": 150,
+        "unroll_max_count": 0,
+        "unroll_partial": 0,
+        "unroll_runtime": 1,
+        "gvn_hoist": 0,
+        "loop_distribute": 0,
+        "align_funcs": 64,
+        "astar_heap_arity": 8,
+        "astar_open_reserve": 1024,
+        "danger_shrink_cap": 8,
+        "plot_prefetch_dist": 0
+      },
+      "best_kernels": {
+        "k1_astar": 7.655,
+        "k2_tact": 1.116,
+        "k3_danger": 0.271,
+        "k4_plot": 1.146,
+        "k5_city": 0.07,
+        "k6_player": 0.109
+      }
+    },
+    {
+      "gen": 2,
+      "best_weighted_ms": 3.094,
+      "median_weighted_ms": 3.441,
+      "worst_weighted_ms": 3.953,
+      "gain_pct": 14.25,
+      "best_total_ms": 10.366,
+      "best_chrom": {
+        "opt_flag": "/Ox",
+        "lto_mode": "-flto=thin",
+        "inline_thresh": 450,
+        "inlinehint_thresh": 750,
+        "unroll_thresh": 150,
+        "unroll_max_count": 0,
+        "unroll_partial": 0,
+        "unroll_runtime": 1,
+        "gvn_hoist": 0,
+        "loop_distribute": 0,
+        "align_funcs": 64,
+        "astar_heap_arity": 8,
+        "astar_open_reserve": 1024,
+        "danger_shrink_cap": 8,
+        "plot_prefetch_dist": 0
+      },
+      "best_kernels": {
+        "k1_astar": 7.655,
+        "k2_tact": 1.116,
+        "k3_danger": 0.271,
+        "k4_plot": 1.146,
+        "k5_city": 0.07,
+        "k6_player": 0.109
+      }
+    },
+    {
+      "gen": 3,
+      "best_weighted_ms": 3.082,
+      "median_weighted_ms": 3.613,
+      "worst_weighted_ms": 3.823,
+      "gain_pct": 14.58,
+      "best_total_ms": 9.602,
+      "best_chrom": {
+        "opt_flag": "/O2",
+        "lto_mode": "-flto=thin",
+        "inline_thresh": 600,
+        "inlinehint_thresh": 750,
+        "unroll_thresh": 600,
+        "unroll_max_count": 4,
+        "unroll_partial": 0,
+        "unroll_runtime": 1,
+        "gvn_hoist": 0,
+        "loop_distribute": 1,
+        "align_funcs": 0,
+        "astar_heap_arity": 2,
+        "astar_open_reserve": 1024,
+        "danger_shrink_cap": 16,
+        "plot_prefetch_dist": 4
+      },
+      "best_kernels": {
+        "k1_astar": 6.999,
+        "k2_tact": 1.131,
+        "k3_danger": 0.261,
+        "k4_plot": 1.044,
+        "k5_city": 0.07,
+        "k6_player": 0.096
+      }
+    },
+    {
+      "gen": 4,
+      "best_weighted_ms": 3.082,
+      "median_weighted_ms": 3.376,
+      "worst_weighted_ms": 3.909,
+      "gain_pct": 14.58,
+      "best_total_ms": 9.602,
+      "best_chrom": {
+        "opt_flag": "/O2",
+        "lto_mode": "-flto=thin",
+        "inline_thresh": 600,
+        "inlinehint_thresh": 750,
+        "unroll_thresh": 600,
+        "unroll_max_count": 4,
+        "unroll_partial": 0,
+        "unroll_runtime": 1,
+        "gvn_hoist": 0,
+        "loop_distribute": 1,
+        "align_funcs": 0,
+        "astar_heap_arity": 2,
+        "astar_open_reserve": 1024,
+        "danger_shrink_cap": 16,
+        "plot_prefetch_dist": 4
+      },
+      "best_kernels": {
+        "k1_astar": 6.999,
+        "k2_tact": 1.131,
+        "k3_danger": 0.261,
+        "k4_plot": 1.044,
+        "k5_city": 0.07,
+        "k6_player": 0.096
+      }
+    },
+    {
+      "gen": 5,
+      "best_weighted_ms": 2.951,
+      "median_weighted_ms": 3.194,
+      "worst_weighted_ms": 3.698,
+      "gain_pct": 18.21,
+      "best_total_ms": 9.583,
+      "best_chrom": {
+        "opt_flag": "/O2",
+        "lto_mode": "-flto=thin",
+        "inline_thresh": 600,
+        "inlinehint_thresh": 750,
+        "unroll_thresh": 600,
+        "unroll_max_count": 0,
+        "unroll_partial": 0,
+        "unroll_runtime": 0,
+        "gvn_hoist": 0,
+        "loop_distribute": 0,
+        "align_funcs": 0,
+        "astar_heap_arity": 2,
+        "astar_open_reserve": 1024,
+        "danger_shrink_cap": 64,
+        "plot_prefetch_dist": 4
+      },
+      "best_kernels": {
+        "k1_astar": 6.966,
+        "k2_tact": 1.128,
+        "k3_danger": 0.268,
+        "k4_plot": 1.053,
+        "k5_city": 0.07,
+        "k6_player": 0.098
+      }
+    }
+  ]
+}
