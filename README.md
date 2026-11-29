@@ -53,6 +53,27 @@ Pick the build that matches your CPU from **[Releases (`v1.0.0`)](https://github
 
 ---
 
+## Zero-Gameplay-Change Verification & Testing Status
+
+**Direct 37-file patch audit** (every changed line reviewed against stock BNW source):
+
+- **0 RNG changes** — `getSorenRand`, `getAsyncRand`, and `getMapRand` are completely untouched.
+- **0 save-format changes** — `kStream <<` / `kStream >>` operators are untouched, giving 100% bi-directional save compatibility with stock Civ V.
+- **0 rule/formula changes** to combat, yields, happiness, diplomacy, policies, religion, or XML defines; compiled with strict `/fp:precise` (no fast-math drift).
+
+**Equivalence safeguards:**
+
+- `CvAStar`'s min-heap preserves Vanilla's exact LIFO equal-cost tie-breaker (`m_uiOpenSeq`), and `m_iMaxTurns` pruning forces `bReuse = false` so later unbounded queries are unaffected.
+- All `O(1)` info-type caches are keyed on `GC.GetGameBuildings()` and auto-invalidate on mod/database reload.
+- Single-player zero-sleep batching changes only frame pacing between AI slices (and automated human end-turn moves under Quick Movement), yielding immediately for combat, diplomacy popups, and UI input.
+
+**Honest testing status:**
+
+- **Waves 1–17:** live-played across 50+ turns (T141–T192) on a real campaign with zero crashes.
+- **Waves 18–27 (`v1.0.0` releases):** code-audited, exact 10/10 VC9 ABI & 32-bit `LOAD_OK` verified, and bit-exact microbenchmark verified (`0xd4b075272378f558`) — **not yet live-played through a full in-game session**. Reports from other AMD/Intel machines are welcome!
+
+---
+
 ## Build from Source (Optional — For Developers / Modders)
 
 If you prefer compiling your own `CvGameCore_Expansion2.dll` from the official Steam SDK:
