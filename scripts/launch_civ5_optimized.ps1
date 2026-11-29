@@ -9,7 +9,7 @@
 [CmdletBinding()]
 param(
     [uint64]$PcoreMask = 0,
-    [string]$SteamCiv5Dir = "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
+    [string]$SteamCiv5Dir = "",
     [switch]$SkipStaging
 )
 
@@ -17,6 +17,35 @@ $ErrorActionPreference = 'SilentlyContinue'
 $rootDir = Split-Path $PSScriptRoot -Parent
 $backupDir = Join-Path $rootDir 'backups'
 $iniScript = Join-Path $PSScriptRoot 'apply_ini_optimizations.ps1'
+
+function Find-Civ5Dir {
+    $cands = @(
+        "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V",
+        "C:\Program Files\Steam\steamapps\common\Sid Meier's Civilization V"
+    )
+    $sp = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+    if ($sp) {
+        $sp = $sp -replace '/', '\'
+        $cands += Join-Path $sp "steamapps\common\Sid Meier's Civilization V"
+        $vdf = Join-Path $sp 'steamapps\libraryfolders.vdf'
+        if (Test-Path $vdf) {
+            foreach ($m in [regex]::Matches((Get-Content -Raw $vdf), '"path"\s+"([^"]+)"')) {
+                $lib = $m.Groups[1].Value -replace '\\\\', '\'
+                $cands += Join-Path $lib "steamapps\common\Sid Meier's Civilization V"
+            }
+        }
+    }
+    foreach ($c in $cands) {
+        if ($c -and (Test-Path (Join-Path $c 'Assets\DLC\Expansion2\CvGameCore_Expansion2.dll'))) {
+            return $c
+        }
+    }
+    return "C:\Program Files (x86)\Steam\steamapps\common\Sid Meier's Civilization V"
+}
+
+if (-not $SteamCiv5Dir) {
+    $SteamCiv5Dir = Find-Civ5Dir
+}
 
 # Run this lightweight watchdog at BelowNormal priority so it never interferes with gameplay
 try {
@@ -38,12 +67,17 @@ if (-not (Get-Process -Name CivilizationV_DX11, CivilizationV -ErrorAction Silen
             Copy-Item $ljSrc $ljDst -Force
         }
 
-        # Stage user-built Vanilla BNW CvGameCore_Expansion2.dll if present
+        # Stage user-built Vanilla BNW CvGameCore_Expansion2.dll if present (either vanilla_bnw\ or release root)
         $vanSrc = Join-Path $rootDir 'vanilla_bnw\CvGameCore_Expansion2.dll'
+        if (-not (Test-Path $vanSrc)) {
+            $vanSrc = Join-Path $rootDir 'CvGameCore_Expansion2.dll'
+        }
         $vanDst = Join-Path $SteamCiv5Dir 'Assets\DLC\Expansion2\CvGameCore_Expansion2.dll'
         $vanBak = Join-Path $backupDir 'CvGameCore_Expansion2.vanilla.orig'
-        if (Test-Path $vanSrc) {
-            if (-not (Test-Path $vanBak) -and (Test-Path $vanDst)) { Copy-Item $vanDst $vanBak -Force }
+        if ((Test-Path $vanSrc) -and (Test-Path $vanDst)) {
+            if (-not (Test-Path $vanBak) -and (-not (Test-Path ($vanDst + '.stock.bak')))) {
+                Copy-Item $vanDst $vanBak -Force
+            }
             Copy-Item $vanSrc $vanDst -Force
         }
     }

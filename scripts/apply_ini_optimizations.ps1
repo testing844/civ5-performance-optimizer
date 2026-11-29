@@ -29,7 +29,7 @@ function Set-IniKey {
     param([string]$Path, [string]$Key, [string]$Value)
     if (-not (Test-Path $Path)) { return }
     $txt = Get-Content -Raw $Path
-    $pattern = "(?m)^(\s*" + [regex]::Escape($Key) + "\s*=\s*).*$"
+    $pattern = "(?m)^(\s*" + [regex]::Escape($Key) + "\s*=\s*)[^\r\n]*"
     if ($txt -match $pattern) {
         $txt = [regex]::Replace($txt, $pattern, "`${1}$Value")
         Set-Content -Path $Path -Value $txt -NoNewline
