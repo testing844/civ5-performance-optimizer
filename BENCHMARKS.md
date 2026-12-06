@@ -52,3 +52,26 @@ Before writing Waves 28–31, high-resolution `QueryPerformanceCounter` profilin
 - Mid-turn EXE render flushes triggered by the old `1200ms` batch cap when late-game AI compute took `1.2–1.6s`.
 
 Targeting those exact three bottlenecks in Waves 28–31 cut late-game wartime `T177 → T187` from `33.95s` down to **`25.44s` (`3.10×` faster than Stock)** with **`0` diffs**.
+
+## 6. What Was Optimized (Waves 1–31)
+
+- **Zero-sleep Single-Player AI turn-slice batching (`CvGame.cpp`):** Eliminates the EXE's ~109.4ms inter-slice sleep between AI turns while yielding immediately on any queued `gDLL->send*` message (including human `sendTurnUnready`), blocking diplomacy, busy animations, or the 3000ms responsiveness cap.
+- **Pathfinding & Movement (`CvAStar.cpp`, `CvUnitMovement.cpp`):** 64B-aligned contiguous 1D node pools, cache-linear `m_closedNodes` reset vector, branchless hex neighbor stepping, exact stock open-list tie-breaking, and O(1) ZOC/river/route fast-paths.
+- **Trade Strategy & City AI (`CvTradeClasses.cpp`, `CvCityStrategyAI.cpp`, `CvCityCitizens.cpp`):** Early-out `HasAnyPotentialConnection()` replacing full map-wide trade-route counting (cached across `Need`/`NoNeed` checks per city), coalesced citizen focus/specialist reallocation in `CvCityCitizens::DoTurn()`, and DB-keyed O(1) strategy dispatch tables.
+- **Homeland, Tactical, Danger & Site AI (`CvHomelandAI.cpp`, `CvTacticalAI.cpp`, `CvTacticalAnalysisMap.cpp`, `CvDangerPlots.cpp`, `CvEconomicAI.cpp`, `CvCityConnections.cpp`):** Contiguous L1-resident enemy unit arrays, O(Routes×Len) trade-plunder bitmaps, hoisted invariant `canSeePlot()` checks in `ScoreExplorePlot()`, O(1) exhausted-open-list pruning in `ExecuteExplorerMoves()`, skipping redundant second explorer passes when pass 1 takes zero actions, and DB-keyed O(1) info/flavor caches.
+
+## 7. Building & Reproducing Verification From Source
+
+1. Install **Sid Meier's Civilization V SDK** (`AppID 16830`) from Steam Tools.
+2. Install **Microsoft Visual C++ Compiler for Python 2.7 (`VC9` / MSVC 2008)**.
+3. Copy `CvGameCoreDLL_Expansion2` from the Steam SDK and apply [`patches/vanilla_bnw_103279_wave31_verified.patch`](patches/vanilla_bnw_103279_wave31_verified.patch).
+4. Compile in ~6 seconds:
+   ```powershell
+   python scripts/build_vc9.py --proj-dir path\to\patched\CvGameCoreDLL_Expansion2 --out-dir build_out
+   ```
+5. Verify turn-by-turn determinism against your own Steam Stock `1.0.3.279` logs:
+   ```powershell
+   python tests/verify_determinism.py --baseline stock_Lua.log --candidate opt_Lua.log --max-turn 200
+   ```
+
+**Legal & compatibility:** requires a legitimate copy of **Civ V: Brave New World (`v1.0.3.279`)**. The repo contains only original source diffs (`patches/`), installer/build/verification scripts, and the compiled `CvGameCore_Expansion2.dll` built from Firaxis's public Civilization V SDK. On Windows 11 with **Smart App Control** set to `On`, Windows may block unsigned community DLLs — run `Uninstall.bat` to restore stock immediately if Civ V fails to start.
