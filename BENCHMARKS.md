@@ -1,72 +1,36 @@
-# Benchmarks & 27-Wave Optimization Log
+# Benchmarks & Determinism Audit (`v1.1.0` — Wave 31)
 
-## Test System & Methodology
+All measurements below compare untouched **Steam Stock `1.0.3.279`** (`CvGameCore_Expansion2.dll`, SHA-256 `EE97E23B0B9502451881511A13FD3FF6FD8800BCC6CB0BAB9AE4C08A6C0403A3`) against **Wave 31 (`v1.1.0`)** (`CvGameCore_Expansion2.dll`, SHA-256 `17E1E2B706523DFF2FBAAF528AAE7251BB2D1AEAF19629875F7FDD308766050E`), built from the official Steam Civilization V SDK (`1.0.3.279`) with native MSVC 2008 (`/fp:strict`).
 
-- **CPU:** AMD Ryzen AI 9 HX 475 (4× Zen 5 P-cores `LP 0–7`, 8× Zen 5c E-cores `LP 8–23`)
-- **GPU / RAM / OS:** AMD Radeon 890M, 32 GB RAM, Windows 11
-- **Game:** Official Steam *Sid Meier's Civilization V: Brave New World* (AppID `8930`), Vanilla BNW ruleset (`CvGameCore_Expansion2.dll`), Quick Combat & Quick Movement enabled in live benchmarks
-- **Toolchain:** LLVM/Clang 20.1.8 (`clang-cl -m32 -march=znver5 -mno-avx512f -flto`, `lld-link`) targeting exact 32-bit VC9 ABI (`MSVCR90.dll` / `MSVCP90.dll`)
-- **Telemetry Sources:**
-  1. External thread-level CPU & wall-time profiler (`data/turn_profile_summary.csv`, 196 turns, T19–T192)
-  2. In-DLL per-turn breakdown logger (`zen5_turn_breakdown.log`: wall ms, GameCore ms, callbacks `cb`, slices, break reasons, top 3 slowest players)
-  3. Standalone deterministic 6-kernel benchmark (`bench/cv5_bench.cpp` + `data/ga_results.json`, 64-bit FNV-1a checksum `0xd4b075272378f558`)
+## 1. Multi-Turn Determinism & Speedup Summary
 
----
+Every run uses read-only `TurnProcessing.lua` `DETCHECK` snapshots logged at the start of every turn for all 25 alive/ever-alive players (major civs, city-states, and barbarians): score, gold, science, culture, faith, excess happiness, current tech, sorted city list `(x, y, pop, production_id, progress, damage)`, and sorted unit list `(type, x, y, damage, xp)`.
 
-## 1. Live Campaign Turn-Time Progression (196 Turns, T19–T192)
+| Scenario | Turns | Snapshots | Steam Stock `1.0.3.279` | Wave 31 (`v1.1.0`) | Speedup | Diffs |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Control (Stock Run 1 vs Stock Run 2)** | `T177 → T187` | `275` | `78.83s` | `78.83s` | `1.00×` | **`0 / 275`** |
+| **Early Game (from Turn 0)** | `T0 → T50` | `1,275` | `304.62s` (`6.09s/turn`) | `43.50s` (`0.87s/turn`) | **`7.00×`** | **`0 / 1,275`** |
+| **Full 200-Turn Campaign (from Turn 0)** | `T0 → T200` | `5,025` | `2,169.78s` (`10.85s/turn`) | `784.81s` (`3.92s/turn`) | **`2.76×`** | **`0 / 5,025`** |
+| **Late-Game Wartime (Quick Combat/Move ON)** | `T177 → T187` | `275` | `78.83s` (`7.88s/turn`) | `25.44s` (`2.54s/turn`) | **`3.10×`** | **`0 / 275`** |
 
-| Phase / Wave | Turns Measured | Wall Time (Clean Turns) | GameCore CPU / Turn | Key Finding |
-| :--- | :---: | :---: | :---: | :--- |
-| **Stock Vanilla BNW** | T19–T130 (`n=115`) | 3.13–6.58s (median **4.64s**; late T120–130 **5.44–6.58s**) | 484–859 ms | ~80% of turn wait is frame-paced inter-slice sleep |
-| **+ LuaJIT 2.1 + DXVK + INI + P-Core Pin** | T131–T141 (`n=13`) | 3.24–6.88s (median 6.88s as map grew) | 781–859 ms | Smoother UI/DXVK; DLL still sleeping 1 slice/frame |
-| **Wave 8 (Clang 20 Zen 5 Full-LTO + Zero-Sleep AI Batching)** | T159–T167 | **0.562–0.672s** (T167 record **0.562s**) | 328–469 ms | **~9–10× faster**; GameCore utilization jumped from ~15% → **70%+** |
-| **Wave 10.1 (Waves 9–10.1: DangerPlots, TacticalMap, Trade A\* Pre-Reject, 256-slice cap, LeaderHead crash guard)** | T158–T176 | **0.547s** (T161 record; T158 core `-26.4%` vs Wave 8) | **312–375 ms** | All 23 AI civs finish in a single `cb=1` zero-sleep batch; exposed 3–15s human automove wait |
-| **Wave 17 (Waves 11–17: Human Automove Batching, Trade Bitmap, Unit/City/Plot/Settler/Connections overhaul)** | T177–T192 | **0.438s** (T179 record; clean endgame T179–184 **0.438–0.656s**) | **234.4 ms** (T179) | **~13× faster than stock**; human `P0` automove dropped **3,000–15,100 ms → 31–47 ms**; exposed wartime `P36` 906ms A\* spike |
-| **Waves 18–27 (Final Patch Set)** | Build & ABI Verified | Targets the wartime `P36` 906ms / `P3` 375ms A\* spikes + 100+ hot AI lookups | Exact 10/10 VC9 ABI, `DllGetGameContext` verified | Cumulative 27-wave patch in `patches/vanilla_bnw_waves1_27.patch` |
+> Note: The Turn 0 → Turn 200 save has unit movement/combat animations **ON**, so later turns include EXE 3D animation wait time (`hasBusyUnitOrCity`) that cannot be skipped without enabling Quick Combat / Quick Movement. On the late-game wartime save with Quick Combat & Quick Movement **ON**, pure AI/DLL turn time drops from **`7.88s/turn` to `2.54s/turn` (`3.10×`)**.
 
----
+## 2. Progression Across Waves (Late-Game Wartime `T177 → T187`)
 
-## 2. Genetic Algorithm Compiler & Kernel Benchmark (`cv5_bench.cpp`)
+| Build | Compiler | Base SDK | `T177 → T187` Time | Speedup vs Stock | Diffs vs Stock `1.0.3.279` |
+| --- | --- | --- | :---: | :---: | :---: |
+| Steam Stock `1.0.3.279` | VC9 `/fp:strict` | `1.0.3.279` | `78.83s` (`7.88s/t`) | `1.00×` | `0 / 275` |
+| Wave 27 aligned (`vc9_opt_279`, Bugs #1–#4 fixed) | VC9 `/fp:strict` | `1.0.3.279` | `33.95s` (`3.40s/t`) | `2.32×` | `0 / 275` |
+| Waves 28–30 (`HasAnyPotentialConnection`, Explorer, Coalesced Citizens, 3s batch) | VC9 `/fp:strict` | `1.0.3.279` | `29.11s` (`2.91s/t`) | `2.71×` | `0 / 275` |
+| **Wave 31 (`v1.1.0`, + Explorer double-pass skip)** | **VC9 `/fp:strict`** | **`1.0.3.279`** | **`25.44s` (`2.54s/t`)** | **`3.10×`** | **`0 / 275` (`0 / 5,300` total)** |
 
-Using `bench/ga_engine_optimizer.py` (71 unique evaluations across 15 LLVM 20.1.8 + engine genes on a 128×80 = 10,240-plot Huge hex fixture with mandatory bit-exact checksum `0xd4b075272378f558`):
+## 3. Root-Cause Audit of Determinism Divergences Eliminated in `v1.1.0`
 
-| Metric | Baseline (`-flto`, default thresholds) | GA Winner (`-inline-threshold=600`, `-inlinehint-threshold=750`, `-unroll-threshold=600`, `plot_prefetch_dist=4`, `astar_open_reserve=1024`) | Gain |
-| :--- | :---: | :---: | :---: |
-| **Total 6-Kernel Time** | 11.487 ms | **10.510 ms** | **-8.51%** |
-| **Weighted Turn Time** | 3.486 ms | **3.361 ms** | **-3.59%** |
-| **K1: A\* Pathfinding** | 8.739 ms | **7.678 ms** | **-12.14%** |
-| **K6: Player/Empire Scan** | 0.114 ms | **0.101 ms** | **-11.40%** |
-| **64-bit Checksum** | `d4b075272378f558` | `d4b075272378f558` | **Bit-Exact** |
+During systematic binary-search determinism testing against Steam Stock `1.0.3.279`, we found and fixed **four** subtle gameplay divergences (plus two toolchain/SDK parity mismatches) that existed in `v1.0.0`:
 
----
-
-## 3. Complete Wave-by-Wave Engineering Summary (Waves 1–27)
-
-### Foundation & System Waves (Waves 1–8)
-- **Waves 1–4 (Platform, INI, DXVK, LuaJIT 2.1, P-Core Affinity):** Eliminated VSync frame throttling (`WaitForVSync=0`), capped `MaxSimultaneousThreads=4`, isolated `CvGameCore` onto Zen 5 P-cores (`LP 0–7`), added optional DXVK Vulkan translation and LuaJIT 2.1 drop-in.
-- **Waves 5–7 (Toolchain & GA Benchmark):** Built Clang/LLVM 20.1.8 (`-march=znver5 -mno-avx512f -mstackrealign -flto`) pipeline producing exact 32-bit VC9 ABI imports; evolved GA compiler thresholds (`inline=600 / inlinehint=750 / unroll=600`) and `+4` plot prefetch distance via `cv5_bench.cpp`.
-- **Wave 8 (Single-Player Zero-Sleep AI Turn Batching in `CvGame.cpp`):** Replaced 1-slice-per-frame idle sleep during AI turns with bounded zero-sleep batching (immediately yielding on human turn, diplomacy popups, combat animations, blocking UI, or frame budget). Cut clean turn wall time from **~5.4s → 0.562s**.
-
-### Algorithmic Overhaul Waves (Waves 9–17)
-- **Wave 9 (`CvDangerPlots`, `CvTacticalAnalysisMap`):** `memset` clears, hoisted per-player diplomatic approach modifiers out of 338× inner loops, contiguous L1-resident `EnemyUnitQuick` cache in `MarkCellsNearEnemy()`, hoisted friendly/enemy unit collection in `CalculateMilitaryStrengths()`, `O(U)` `headUnitNode()` replacing `O(U²)` `getUnitByIndex()`.
-- **Wave 10 (`CvTradeClasses`, `CvBuilderTaskingAI`, `CvHomelandAI`):** Exact mathematical lower-bound & landmass pre-rejection before Trade Route A* (`TradeRouteWaterPathCost >= 100/hex`, `TradeRouteLandPathCost >= 50/hex`, same-area land invariant); DB-keyed `O(1)` `GetBuildTypeFromImprovement()` table; cheap checks ahead of `AI_plotTargetMissionAIs()`.
-- **Wave 10.1 (`CvGame.cpp` + `GraphicsSettingsDX11.ini`):** Raised batch slice cap `64 → 256`, added lightweight 1-line/turn telemetry logger (`zen5_turn_breakdown.log`), and set `LeaderTextureBackgroundLoad=0` to prevent stock `FJobManager` worker crashes during 3D diplomacy popups.
-- **Wave 11 (`CvTacticalAI`, `CvTradeClasses`, `CvPlayer`):** Replaced `O(Plots × TradeRoutes × RouteLen)` per-plot heap-allocating trade scans in `FindTacticalTargets()` with a single-pass `O(1)` lazy byte bitmap; removed mathematically dead `PlotAlreadyTargeted()` & `IsInEnemyDominatedZone()` calls; hoisted `ProcessDominanceZones()` move-type enum outside the zone loop.
-- **Wave 12 (`CvGame.cpp` Human End-Turn Automove Batching):** Extended zero-sleep batching to non-combat human end-turn automoves under Quick Movement, eliminating **3–15s** late-game human worker/move pacing delays (`P0` dropped to **31–47 ms**).
-- **Wave 13 (`CvUnit`, `CvCityCitizens`):** Deduplicated `getPlotCity()` (6× → 1×) and `O(U²)` loops in `canMoveInto()`; own-territory fast path in `canEnterTerritory()`; DB-keyed ~15-entry specialist-building list in `GetAIBestSpecialistBuilding()` (replacing ~150-building scans).
-- **Wave 14 (`CvEconomicAI`, `CvMilitaryAI`, `CvReligionClasses`, `CvPlayer`):** Exact 6-neighbor `plotDirection` fast path in `ScoreExplorePlot()`, `!isRevealed` pre-filter in `DoReconState()`, `headUnitNode() != NULL` guard in `ScanForBarbarians()`, `isWithinTeamCityRadius` pre-filter in `ScoreBelief()`.
-- **Wave 15 (`CvMinorCivAI`, `CvPlayer`, `CvMap`):** `DoIntrusion()` iterates owned `GetPlots()` (~12 tiles) instead of all 4,160+ map plots (**~350× fewer iterations**); per-turn cached Natural Wonder happiness plot list (**~1,500× faster**); `doUpdateBarbarianCampVisibility()` + `CvMap::doTurn()` prefetching.
-- **Wave 16 (`CvPlayerAI`, `CvSiteEvaluationClasses`, `CvCityConnections`, `CvHomelandAI`, `CvDiplomacyAI`, `CvTeam`, `CvBarbarians`):** ~90% inline skip + DB-cached 4× unique improvement lookups + `hexDistance` pre-filter in Settler site evaluation; `O(C)` city index array + `MOVE_ANY_ROUTE`-first land A* in `CvCityConnections`; dead loop removal in `CvDiplomacyAI`.
-- **Wave 17 (`CvPlot`, `CvUnit`, `CvCity`, `CvPlayer`, `CvAIOperation`):** Empty-plot exit in `verifyUnitValidPlot()`; 4×→1× religion/info resolution in `calculateNatureYield()`; eliminated 6×/hex `UNITCLASS_MISSIONARY` string lookups in `CvUnit::setXY()`; DB-cached `IsGreatPerson()` & `AI_promotionValue()`; skipped discarded AI notifications & LOS scans in `CvCity::DoNearbyEnemy()`. **Live record: `0.438s` wall / `234.4 ms` GameCore on T179.**
-
-### Wartime A\* & Deep AI Subsystem Waves (Waves 18–27)
-- **Wave 18 (`CvAStar`, `CvGame`):** Replaced Vanilla BNW's `O(N)` doubly-linked `CvAStar` open list with an **`O(log N)` intrusive binary min-heap** (`m_openHeap`, `m_closedNodes`, `m_iHeapIndex`, deterministic LIFO `m_uiOpenSeq` tie-breaker); contiguous 64B-aligned 1D node pools for `CvAStar` and `CvTwoLayerPathFinder`; branchless `xRange`/`yRange`/`isValid`; raised batch UI budget `600ms → 1200ms`.
-- **Wave 19 (`CvAStar`, `CvUnit`, `CvGameCoreUtils`):** Added exact **`m_iMaxTurns` horizon pruning** (`CvAStar::Step()` + RAII guard in `GeneratePath()`) to `CanReachInXTurns()` + `movesLeft() <= 0` fast-reject (bounds unreachable 1-turn wartime flood-fills from ~4,160 plots → ~15 plots, directly targeting the `P36` 906ms wartime spike); hoisted cheap `DOMAIN_LAND->water` and foreign-occupied checks ahead of parent-chain walks in `PathValid()` and `TacticalAnalysisMapPathValid()`.
-- **Wave 20 (`CvTacticalAI`, `CvHomelandAI`, `CvUnit`):** Added optional `iMaxTurnsBound` to `TurnsToReachTarget()` and bounded all `<= 1` / `== 0` callers across `CvTacticalAI` (`FindUnitsWithinStrikingDistance`, `ExecuteAttack`, `ExecuteEscortEmbarkedMoves`, `PlotSingleHexOperationMoves`, `PlotNavalEscortOperationMoves`, `ExecuteBarbarianCivilianEscortMove`) and `CvHomelandAI` (`ExecuteSSPartAdds`).
-- **Wave 21 (`CvUnit` Combat Strength Overhaul):** DB-keyed `O(1)` per-`UnitType` required strategic-resource cache in `GetStrategicResourceCombatPenalty()` (skips 45-resource loop on ~75% of units); gated `IsFriendlyUnitAdjacent()` behind `GetAdjacentModifier() != 0` (~99% skip); gated `IsNearGreatGeneral()` behind `!IsIgnoreGreatGeneralBenefit()`; deferred `GetFounderBenefitsReligion()` into `if (pBattlePlot != NULL)`; added owner/atWar pre-filters before `::getUnit()` in 5 adjacent-unit scans.
-- **Wave 22 (`CvPlot`):** Own-unit skips before `GetPlayerUnit()` + cheap `IsCanDefend()`/`isEnemy()`/`isOtherTeam()` ahead of `isInvisible()` across 6 hot defender/enemy visibility scans; hex-space hoisted 6-neighbor scans in `isAdjacentPlayer`, `isAdjacentTeam`, `GetNumAdjacentDifferentTeam`.
-- **Wave 23 (`CvReligionClasses`, `CvCity`, `CvCityStrategyAI`):** `NO_RELIGION` fast exit in `GetReligion()`; guarded `GetNumReligionsWithFollowers()` behind `GetYieldPerReligionTimes100() != 0`; replaced 44-branch heap `CvString` + `strcmp` chain in `CvCityStrategyAI::DoTurn()` with a DB-keyed `O(1)` `switch` jump table.
-- **Wave 24 (`CvMilitaryAI`, `CvEconomicAI`):** Replaced 25-way `CvMilitaryAI` and 40-way `CvEconomicAI` `CvString` + `strcmp` strategy dispatch chains with DB-keyed `O(1)` `switch` jump tables; added `O(1)` landmass area-size pre-check in `IsTestStrategy_IslandStart()`.
-- **Wave 25 (`CvPlayer`):** `+4` prefetch in `updateYield()`; stack-cached target city `(x, y)` coordinates in `DoUpdateProximityToPlayer()` (eliminating `O(M*N)` city linked-list chasing); `O(R)` resource-reveal pre-check in `processPolicies()` skipping full-map scans on ~99% of policy adoptions.
-- **Wave 26 (`CvGrandStrategyAI`, `CvCultureClasses`, `CvMinorCivAI`):** DB-keyed `O(1)` caches eliminating 12 lookups in `CvGrandStrategyAI`, 25 Great Work/Guild/Victory lookups in `CvCultureClasses`, and 22 repeated `ERA_*` lookups in `CvMinorCivAI` (called on every Food/Culture/Faith city yield refresh); precomputed `abMetMajor[MAX_PLAYERS]` bitmask + `+4` prefetch in `GetConquestPriority()`.
-- **Wave 27 (`CvHomelandAI`, `CvUnit`, `CvMilitaryAI`):** DB-keyed `O(1)` caches eliminating 11 `GC.getFlavorTypes()` string-compare loops per AI turn in `CvHomelandAI` and 26 strategy/flavor `getInfoTypeForString()` calls in `CvMilitaryAI`; replaced remaining `O(U²)` `getUnitByIndex()` scans in `CvUnit.cpp` (`canHeal` defender check & `repairFleet`) with `O(U)` `headUnitNode()` walks.
+1. **SDK Version Mismatch (`1.0.3.144` vs `1.0.3.279`):** `v1.0.0` was patched against the older 2014 `1.0.3.144` GitHub SDK rather than Steam's official `1.0.3.279` SDK (`AppID 16830`), missing Firaxis's `1.0.3.276/279` balance/AI fixes (e.g. `CvEraInfo::getWarmongerPercent()`). **Fix:** Rebased cleanly onto official Steam `1.0.3.279` SDK.
+2. **Clang SSE2 vs VC9 x87 `/fp:strict` Floating-Point Parity:** Even *unpatched* `1.0.3.279` compiled with Clang 20 (`-march=x86-64-v3`, SSE2 64-bit FP) diverged from Steam Stock on Turn 178 (`P0` Culture `703 → 733`, 3 city build picks), whereas native MSVC 2008 `/fp:strict` (80-bit x87 intermediate precision) matched Steam Stock with `0` diffs. **Fix:** Build with native VC9 `/fp:strict`.
+3. **Bug #1 (`CvAStar.cpp`, Waves 18–19):** (a) Binary min-heap open list broke equal-`m_iTotalCost` ties pure-LIFO instead of stock `AddToOpen`'s head-LIFO / tail-FIFO order; (b) `CanReachInXTurns` returned `0` turns for `pTarget == pUnit->plot()` even when `movesLeft() == 0`. **Fix:** Restored exact stock linked-list open queue while keeping 1D aligned node pools & `m_closedNodes` vector, and guarded `pUnit->movesLeft() > 0`.
+4. **Bug #2 (`CvUnitMovement.cpp`, Wave 13 `CheckAdjPlotZOC`):** `if (eNodeOwner == eUnitOwner)` skipped Barbarians exerting ZOC on other Barbarians (which stock allows via `unit_loop_team_type == BARBARIAN_TEAM`), diverging a Barbarian Galley on Turn 20. **Fix:** Guarded `eUnitOwner != BARBARIAN_PLAYER`.
+5. **Bug #3 (`CvGame.cpp`, Wave 8 batch loop):** Batching across AI turns without returning to the EXE delayed asynchronous `gDLL->send*` messages (`DoMinorBullyGold`, `DoMinorBullyUnit`, `DoMinorPledgeProtection`, `DoMinorBuyout`, `DoMinorGiftGold`, `DoMinorGiftTileImprovement`, `SendFaithPurchase`, `sendLaunch`, `sendNetDealAccepted`, `sendNetDemandAccepted`) past their original turn slice — caught at Turn 23 (`P4` missing +65 Gold City-State tribute). **Fix:** Added `CvGame::NotifyPendingExeMessage()` / `ConsumePendingExeMessage()` to yield back to the EXE immediately on any queued message (~0ms average overhead; fires <1 time per 10 turns in late game).
+6. **Bug #4 (`CvAStar.cpp`, Wave 19 `m_iMaxTurns` pruning):** Skipping `CreateChildren()` on nodes at the `m_iMaxTurns` boundary marked them `CLOSED` with `0` children; if a cheaper/higher-moves path later reached the same tile (`UpdateParents`), it could never expand past it — caught at Turn 83 (`P4` Scout moving `(24,22) → (24,24)` instead of `(22,22)`). **Fix:** Removed `m_iMaxTurns` pruning (which also restored full `bReuse` path caching across calls and improved speed).
