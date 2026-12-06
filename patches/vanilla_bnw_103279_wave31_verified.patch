@@ -3707,7 +3707,15 @@
  
  			for(int iI = 0; iI < MAX_CIV_PLAYERS; iI++)
  			{
-@@ -8217,12 +8324,14 @@
+@@ -8106,6 +8213,7 @@
+ 				CvPlayer& kActivePlayer = GET_PLAYER(eActivePlayer);
+ 				kActivePlayer.GetPlayerAchievements().EndTurn();
+ 				gDLL->sendTurnComplete();
++				NotifyPendingExeMessage();
+ 				CvAchievementUnlocker::EndTurn();
+ 			}
+ 
+@@ -8217,12 +8325,14 @@
  					{
  						for(pLoopUnit = player.firstUnit(&iLoop); pLoopUnit; pLoopUnit = player.nextUnit(&iLoop))
  						{
@@ -3722,7 +3730,29 @@
  							pLoopUnit->AutoMission();
  
  							// Does the unit still have movement points left over?
-@@ -10207,6 +10316,7 @@
+@@ -8236,7 +8346,10 @@
+ 																									<< pLoopUnit->getName() << " id=" << pLoopUnit->GetID());
+ 
+ 									if(player.isLocalPlayer() && gDLL->sendTurnUnready())
++									{
++										NotifyPendingExeMessage();
+ 										player.setEndTurn(false);
++									}
+ 								}
+ 							}
+ 
+@@ -8267,7 +8380,10 @@
+ 									{
+ 										CvAssertMsg(GC.getGame().getActivePlayer() == player.GetID(), "slewis - We should not need to resolve ambiguous end turns for the AI or remotely.");
+ 										if(player.isLocalPlayer() && gDLL->sendTurnUnready())
++										{
++											NotifyPendingExeMessage();
+ 											player.setEndTurn(false);
++										}
+ 									}
+ 								}
+ 							}
+@@ -10207,6 +10323,7 @@
  	}
  
  	gDLL->sendMinorPledgeProtection(eMajor, eMinor, bProtect, bPledgeNowBroken);
@@ -3730,7 +3760,7 @@
  }
  
  //	--------------------------------------------------------------------------------
-@@ -10217,6 +10327,7 @@
+@@ -10217,6 +10334,7 @@
  	CvAssertMsg(eMinor < MAX_CIV_PLAYERS, "eMinor is not in expected range (invalid Index)");
  
  	gDLL->sendMinorGiftGold(eMinor, iNumGold);
@@ -3738,7 +3768,7 @@
  }
  
  //	--------------------------------------------------------------------------------
-@@ -10229,6 +10340,7 @@
+@@ -10229,6 +10347,7 @@
  	CvAssertMsg(eMinor < MAX_CIV_PLAYERS, "eMinor is not in expected range (invalid Index)");
  
  	gDLL->sendMinorGiftTileImprovement(eMajor, eMinor, iPlotX, iPlotY);
@@ -3746,7 +3776,7 @@
  }
  
  //	--------------------------------------------------------------------------------
-@@ -10244,6 +10356,7 @@
+@@ -10244,6 +10363,7 @@
  	int iGold = GET_PLAYER(eMinor).GetMinorCivAI()->GetBullyGoldAmount(eBully);
  
  	gDLL->sendMinorBullyGold(eBully, eMinor, iGold);
@@ -3754,7 +3784,7 @@
  }
  
  //	--------------------------------------------------------------------------------
-@@ -10258,6 +10371,7 @@
+@@ -10258,6 +10378,7 @@
  	UnitTypes eUnitType = (UnitTypes) GC.getInfoTypeForString("UNIT_WORKER"); //antonjs: todo: XML/function
  
  	gDLL->sendMinorBullyUnit(eBully, eMinor, eUnitType);
@@ -3762,7 +3792,7 @@
  }
  
  //	--------------------------------------------------------------------------------
-@@ -10270,6 +10384,21 @@
+@@ -10270,6 +10391,21 @@
  	CvAssertMsg(eMinor < MAX_CIV_PLAYERS, "eMinor is not in expected range (invalid Index)");
  
  	gDLL->sendMinorBuyout(eMajor, eMinor);
