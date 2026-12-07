@@ -35,7 +35,7 @@ if [[ ! -f "$DLL_SRC" ]]; then
 fi
 
 if command -v pgrep >/dev/null 2>&1; then
-    if pgrep -fi "CivilizationV(_DX11)?\.exe|Civ5XP" >/dev/null 2>&1; then
+    if pgrep -xi "Civ5XP" >/dev/null 2>&1 || pgrep -fi "CivilizationV(_DX11)?\.exe" >/dev/null 2>&1; then
         echo "WARNING: Civilization V appears to be running. Please close it first and re-run." >&2
         exit 1
     fi

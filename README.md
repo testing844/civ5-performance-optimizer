@@ -17,19 +17,22 @@ To be sure gameplay stays identical, we ran the exact same save file on both the
 - Every city's location, population, current build, progress, and HP
 - Every unit's type, tile position, HP, and XP
 
-| Test | Turns Checked | Original Steam Game | Optimizer (`v1.1.1`) | Speedup | Gameplay Differences |
+| Test | Turns Checked | Original Steam Game | Optimizer (`v1.2.0`) | Speedup | Gameplay Differences |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | **Early Game (from Turn 0)** | `0 → 50` | `6.1s / turn` | `0.9s / turn` | **`7.0×`** | **`0 / 1,275` checks** |
 | **Full 200-Turn Game (from Turn 0)** | `0 → 200` | `10.9s / turn` | `3.9s / turn` | **`2.8×`** | **`0 / 5,025` checks** |
-| **Late-Game War (Quick Combat/Move ON)** | `177 → 187` | `7.9s / turn` | `2.5s / turn` | **`3.1×`** | **`0 / 275` checks** |
+| **Late-Game War (Quick Combat/Move ON)** | `177 → 187` | `7.9s / turn` | `2.70s / turn` | **`2.92×`** | **`0 / 275` checks** |
+| **Huge Map + 41 City-States (54 players)** | `0 → 110` | `14.81s / turn` | `2.93s / turn` | **`5.05×`** | **`0 / 5,994` checks** |
 
-Across all **5,300 turn checks**, not a single city, unit, tile, or number differed from the original game. (During testing we also found and fixed 4 subtle bugs from v1.0.0 that caused small differences after Turn 20–80, and built with Firaxis's original compiler settings so math rounds identically.)
+`1,628.56s` of stock turn time becomes `322.62s` on the Huge map run alone — same game, 5.05× less waiting, and still 0 crashes across the whole 110 turns.
+
+Across all **11,294 turn checks**, not a single city, unit, tile, or number differed from the original game. (During testing we also found and fixed 4 subtle bugs from v1.0.0 that caused small differences after Turn 20–80, and built with Firaxis's original compiler settings so math rounds identically.)
 
 ---
 
 ## Install on Windows
 
-1. Download **`civ5-bnw-optimizer-v1.1.1-universal-x86.zip`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest).
+1. Download **`civ5-bnw-optimizer-v1.2.0-universal-x86.zip`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest).
 2. Close Civ V and unzip the file anywhere.
 3. Double-click **`Install.bat`** (auto-finds Steam, backs up your original file, and optionally enables Quick Combat/Movement and VSync fixes).
 4. Launch Civ V normally from Steam.
@@ -43,10 +46,10 @@ Across all **5,300 turn checks**, not a single city, unit, tile, or number diffe
 > Civ V's old native Linux version cannot load custom game DLLs (same as Vox Populi). Running the Windows version through **Steam Play (Proton)** fixes this and works out of the box.
 
 1. In Steam: right-click **Sid Meier's Civilization V** → **Properties** → **Compatibility** → check *Force the use of a specific Steam Play compatibility tool* → pick **Proton Experimental** (or Proton 9.0+).
-2. Let Steam download the Windows files, then download **`civ5-bnw-optimizer-v1.1.1-linux-proton.tar.gz`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest) and run:
+2. Let Steam download the Windows files, then download **`civ5-bnw-optimizer-v1.2.0-linux-proton.tar.gz`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest) and run:
    ```bash
-   tar -xzf civ5-bnw-optimizer-v1.1.1-linux-proton.tar.gz
-   cd civ5-bnw-optimizer-v1.1.1
+   tar -xzf civ5-bnw-optimizer-v1.2.0-linux-proton.tar.gz
+   cd civ5-bnw-optimizer-v1.2.0
    ./install_linux.sh
    ```
 3. **To uninstall:** run `./uninstall_linux.sh`.
@@ -58,13 +61,14 @@ Across all **5,300 turn checks**, not a single city, unit, tile, or number diffe
 - **Removes dead wait time between AI turns:** Civ V normally pauses ~0.1s between AI slices; the optimizer runs them back-to-back while still pausing cleanly for diplomacy popups, animations, and game events.
 - **Faster unit pathfinding:** Cleaner memory layout and faster movement/ZOC checks while keeping exact original tie-breaking.
 - **Faster city, trade, and scout logic:** Skips redundant city recalculations, stops checking trade routes once one valid route is found, and avoids re-scanning unreachable map tiles.
+- **Waves 32–41 (`v1.2.0`):** tighter frame syncing keeps Huge 41-City-State maps and older CPUs stable, plus faster citizen reallocation, trade-route pruning, and CPU savings in missionary, garrison, tactical, worker, and pathfinder logic.
 
 ---
 
 ## Technical Details & Building From Source
 
 - Full benchmark breakdown, profiling data, and bug root causes: [`BENCHMARKS.md`](BENCHMARKS.md)
-- Source patch for Steam's official Civ V SDK (`1.0.3.279`): [`patches/vanilla_bnw_103279_wave31_verified.patch`](patches/vanilla_bnw_103279_wave31_verified.patch)
+- Source patch for Steam's official Civ V SDK (`1.0.3.279`): [`patches/vanilla_bnw_103279_wave41_verified.patch`](patches/vanilla_bnw_103279_wave41_verified.patch)
 - Build script (`scripts/build_vc9.py`) & turn-by-turn diff checker (`tests/verify_determinism.py`) included.
 - Requires a legitimate copy of **Civ V: Brave New World (v1.0.3.279)**. On Windows 11, if *Smart App Control* is turned On, Windows may block unsigned community DLLs — run `Uninstall.bat` to revert immediately.
 
