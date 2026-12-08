@@ -17,7 +17,7 @@ To be sure gameplay stays identical, we ran the exact same save file on both the
 - Every city's location, population, current build, progress, and HP
 - Every unit's type, tile position, HP, and XP
 
-| Test | Turns Checked | Original Steam Game | Optimizer (`v1.2.0`) | Speedup | Gameplay Differences |
+| Test | Turns Checked | Original Steam Game | Optimizer (`v1.2.1`) | Speedup | Gameplay Differences |
 | --- | :---: | :---: | :---: | :---: | :---: |
 | **Early Game (from Turn 0)** | `0 → 50` | `6.1s / turn` | `0.9s / turn` | **`7.0×`** | **`0 / 1,275` checks** |
 | **Full 200-Turn Game (from Turn 0)** | `0 → 200` | `10.9s / turn` | `3.9s / turn` | **`2.8×`** | **`0 / 5,025` checks** |
@@ -32,7 +32,7 @@ Across all **11,294 turn checks**, not a single city, unit, tile, or number diff
 
 ## Install on Windows
 
-1. Download **`civ5-bnw-optimizer-v1.2.0-universal-x86.zip`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest).
+1. Download **`civ5-bnw-optimizer-v1.2.1-universal-x86.zip`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest).
 2. Close Civ V and unzip the file anywhere.
 3. Double-click **`Install.bat`** (auto-finds Steam, backs up your original file, and optionally enables Quick Combat/Movement and VSync fixes).
 4. Launch Civ V normally from Steam.
@@ -46,10 +46,10 @@ Across all **11,294 turn checks**, not a single city, unit, tile, or number diff
 > Civ V's old native Linux version cannot load custom game DLLs (same as Vox Populi). Running the Windows version through **Steam Play (Proton)** fixes this and works out of the box.
 
 1. In Steam: right-click **Sid Meier's Civilization V** → **Properties** → **Compatibility** → check *Force the use of a specific Steam Play compatibility tool* → pick **Proton Experimental** (or Proton 9.0+).
-2. Let Steam download the Windows files, then download **`civ5-bnw-optimizer-v1.2.0-linux-proton.tar.gz`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest) and run:
+2. Let Steam download the Windows files, then download **`civ5-bnw-optimizer-v1.2.1-linux-proton.tar.gz`** from [Releases](https://github.com/testing844/civ5-performance-optimizer/releases/latest) and run:
    ```bash
-   tar -xzf civ5-bnw-optimizer-v1.2.0-linux-proton.tar.gz
-   cd civ5-bnw-optimizer-v1.2.0
+   tar -xzf civ5-bnw-optimizer-v1.2.1-linux-proton.tar.gz
+   cd civ5-bnw-optimizer-v1.2.1
    ./install_linux.sh
    ```
 3. **To uninstall:** run `./uninstall_linux.sh`.
@@ -62,13 +62,14 @@ Across all **11,294 turn checks**, not a single city, unit, tile, or number diff
 - **Faster unit pathfinding:** Cleaner memory layout and faster movement/ZOC checks while keeping exact original tie-breaking.
 - **Faster city, trade, and scout logic:** Skips redundant city recalculations, stops checking trade routes once one valid route is found, and avoids re-scanning unreachable map tiles.
 - **Waves 32–41 (`v1.2.0`):** tighter frame syncing keeps Huge 41-City-State maps and older CPUs stable, plus faster citizen reallocation, trade-route pruning, and CPU savings in missionary, garrison, tactical, worker, and pathfinder logic.
+- **Wave 42 (`v1.2.1`):** hands control back to the game engine at the end of every human singleplayer AI turn (`m_iNumActive == 0` before `doTurn()`), so turn boundaries run in stock order again — human singleplayer autosaves stay in sync and end-of-turn hangs are gone.
 
 ---
 
 ## Technical Details & Building From Source
 
 - Full benchmark breakdown, profiling data, and bug root causes: [`BENCHMARKS.md`](BENCHMARKS.md)
-- Source patch for Steam's official Civ V SDK (`1.0.3.279`): [`patches/vanilla_bnw_103279_wave41_verified.patch`](patches/vanilla_bnw_103279_wave41_verified.patch)
+- Source patch for Steam's official Civ V SDK (`1.0.3.279`): [`patches/vanilla_bnw_103279_wave42_verified.patch`](patches/vanilla_bnw_103279_wave42_verified.patch)
 - Build script (`scripts/build_vc9.py`) & turn-by-turn diff checker (`tests/verify_determinism.py`) included.
 - Requires a legitimate copy of **Civ V: Brave New World (v1.0.3.279)**. On Windows 11, if *Smart App Control* is turned On, Windows may block unsigned community DLLs — run `Uninstall.bat` to revert immediately.
 
